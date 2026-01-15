@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocViz Dashboard</title>
+    
+    <style>
+      /* Layout Basics */
+      body {
+        background-color: #1a1b26;
+        color: #a9b1d6;
+        font-family: 'Inter', sans-serif;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Header */
+      header {
+        background: #16161e;
+        padding: 15px 20px;
+        border-bottom: 1px solid #24283b;
+        flex-shrink: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      h1 { margin: 0; font-size: 1.2rem; color: #7aa2f7; }
+
+      /* Buttons */
+      .btn {
+        background: #3b4261;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background 0.2s;
+      }
+      .btn:hover { background: #565f89; }
+      
+      .btn-danger { background: #f7768e; color: #1a1b26; font-weight: bold; }
+      .btn-danger:hover { background: #ff9eaf; }
+
+      .btn-action {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        margin-left: 5px;
+      }
+      
+      .btn-sm {
+        padding: 4px 10px;
+        font-size: 0.8rem;
+      }
+
+      /* Main Layout */
+      .main-container {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      /* Sidebar */
+      #sidebar {
+        width: 320px;
+        background: #1f2335;
+        border-right: 1px solid #24283b;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Log Viewer Container */
+      #log-viewer {
+        flex: 1;
+        background: #1a1b26;
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Log Toolbar (New) */
+      .log-toolbar {
+        background: #1f2335;
+        border-bottom: 1px solid #24283b;
+        padding: 8px 15px;
+        display: flex;
+        justify-content: flex-end; /* Align button to right */
+        align-items: center;
+        height: 30px;
+      }
+
+      /* Log Content Area */
+      #logs {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        font-family: 'Fira Code', monospace;
+        font-size: 0.9rem;
+        white-space: pre-wrap;
+        color: #c0caf5;
+        line-height: 1.5;
+      }
+      
+      .log-placeholder {
+        color: #565f89;
+        text-align: center;
+        margin-top: 20%;
+      }
+
+      /* Sidebar Items */
+      .container-row {
+        padding: 12px 15px;
+        border-bottom: 1px solid #24283b;
+        cursor: pointer;
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      
+      .container-row:hover { background: #292e42; }
+      .container-row.active { background: #3b4261; border-left: 4px solid #7aa2f7; }
+
+      .container-info { flex: 1; min-width: 0; }
+      
+      .container-name {
+        font-weight: 600;
+        color: #fff;
+        display: block;
+        margin-bottom: 2px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .container-meta { font-size: 0.75em; color: #787c99; }
+
+      .row-actions {
+        display: flex;
+        opacity: 0.7;
+        transition: opacity 0.2s;
+      }
+      .container-row:hover .row-actions { opacity: 1; }
+
+      /* Status Dots */
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .running { background: #9ece6a; box-shadow: 0 0 8px rgba(158, 206, 106, 0.4); }
+      .exited { background: #f7768e; }
+
+      /* LOADING OVERLAY (New) */
+      #loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(22, 22, 30, 0.8); /* Semi-transparent dark bg */
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        display: none; /* Hidden by default */
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+      }
+      
+      /* Spinner Animation */
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #3b4261;
+        border-top: 4px solid #7aa2f7;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 15px;
+      }
+      
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+  </head>
+
+  <body>
+    <div id="loading-overlay">
+      <div class="spinner"></div>
+      <h3 id="loading-text">Processing...</h3>
+    </div>
+
+    <header>
+      <h1>DocViz</h1>
+      <button id="stop-all-btn" class="btn btn-danger">Stop All Services</button>
+    </header>
+
+    <div class="main-container">
+      <div id="sidebar">
+        <div style="padding:20px; text-align:center; color:#565f89;">Loading...</div>
+      </div>
+
+      <div id="log-viewer">
+        <div class="log-toolbar">
+          <button id="clear-logs-btn" class="btn btn-sm">Clear Logs</button>
+        </div>
+        
+        <div id="logs">
+          <div class="log-placeholder">Select a container to view logs</div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
