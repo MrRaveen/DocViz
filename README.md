@@ -1,6 +1,13 @@
-# Tauri + Vanilla
+# Overview
+- Lightweight desktop application to manage docker containers with logs. A simple alternative for docker desktop.
+  
+# Screenshots
+<img width="1366" height="689" alt="image" src="https://github.com/user-attachments/assets/21b90682-c6e0-4ac3-b842-52d8a307fad2" />
 
-This template should help get you started developing with Tauri in vanilla HTML, CSS and Javascript.
+# Tech stack
+- Tauri
+- Vanilla (HTML & CSS)
+- Rust
 
 ## Recommended IDE Setup
 
